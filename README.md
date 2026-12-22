@@ -11,7 +11,7 @@ Needs a computer with a keyboard or gamepad. This repository holds the built gam
 
 ## Credits
 
-Made by Shaunak (3D models, programming), Parth (graphics, UI/UX) and Ishaan (environment, programming) for the Game Development using Unity elective at Navrachana University. Made with Unity 6 and Blender, with Claude as an AI assistant.
+A personal project by Shaunak Arora. Made with Unity 6 and Blender, with Claude as an AI assistant.
 
 3D models, both adapted and used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
 

@@ -2,10 +2,21 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <!-- Opened from a Home Screen icon, the game runs without Safari's bars. -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#101218">
   <title>Floorboard Rally</title>
   <style>
-    html, body { margin: 0; height: 100%; background: #101218; overflow: hidden; font-family: system-ui, sans-serif; color: #f0f2f6; }
+    html, body { position: fixed; inset: 0; margin: 0; background: #101218; overflow: hidden; overscroll-behavior: none;
+      font-family: system-ui, sans-serif; color: #f0f2f6; }
+    /* No scrolling, pull-to-refresh, zooming, text selection or long-press menus while playing. */
+    html, body, #game { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent; }
+    /* ...except in the box phones type into (player name, room code): Safari can't type where selecting is off. */
+    input, textarea { -webkit-user-select: text; user-select: text; touch-action: auto; }
     #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; background: #101218; }
     #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #101218; }
     #loading h1 { margin: 0 0 28px; font-size: clamp(32px, 6vw, 72px); letter-spacing: 4px; line-height: 1; text-align: center; }
@@ -13,6 +24,14 @@
     #bar { width: min(420px, 70vw); height: 10px; border-radius: 5px; background: #242834; overflow: hidden; }
     #fill { width: 0; height: 100%; background: #ff5a1f; transition: width .2s; }
     #note { margin-top: 16px; color: #969cac; text-align: center; padding: 0 24px; }
+    #rotate { display: none; position: fixed; inset: 0; z-index: 10; flex-direction: column; align-items: center; justify-content: center;
+      gap: 28px; padding: 24px; background: #101218; text-align: center; touch-action: none; }
+    #rotate strong { font-size: 26px; }
+    #rotate span { color: #969cac; }
+    #phone { width: 64px; height: 112px; box-sizing: border-box; border: 5px solid #ff5a1f; border-radius: 14px; animation: turn 2.4s ease-in-out infinite; }
+    @keyframes turn { 0%, 25% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+    @media (prefers-reduced-motion: reduce) { #phone { animation: none; transform: rotate(-90deg); } }
+    @media (orientation: portrait) { .touch #rotate { display: flex; } }
   </style>
 </head>
 <body>
@@ -22,20 +41,54 @@
     <div id="bar"><div id="fill"></div></div>
     <div id="note">Loading…</div>
   </div>
-  <script src="Build/Web.loader.js"></script>
+  <div id="rotate">
+    <div id="phone"></div>
+    <strong>Rotate to landscape</strong>
+    <span>Turn your phone sideways to play. If nothing happens, switch off rotation lock.</span>
+  </div>
+  <script>
+    // Same rules as Assets/Plugins/WebGL/MobileDetect.jslib. ?touch=1 or ?touch=0 forces it.
+    const forced = /[?&]touch=([01])/.exec(location.search);
+    const isTouch = forced ? forced[1] === "1"
+      : /iPhone|iPad|iPod|Android|Mobi/i.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+    document.documentElement.classList.toggle("touch", isTouch);
+
+    // ---- sound: browsers keep it off until the player touches something, and iPhones stop it again after a call or
+    // a trip to another app. Remember every audio context Unity makes and wake it on each touch.
+    const contexts = [];
+    for (const name of ["AudioContext", "webkitAudioContext"]) {
+      const Original = window[name];
+      if (!Original) continue;
+      window[name] = class extends Original { constructor(...args) { super(...args); contexts.push(this); } };
+    }
+    const wakeAudio = () => {
+      for (const c of contexts) if (c.state !== "running" && c.state !== "closed") c.resume().catch(() => {});
+    };
+    for (const type of ["touchstart", "touchend", "pointerup", "click", "keydown"])
+      window.addEventListener(type, wakeAudio, { capture: true, passive: true });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) wakeAudio(); });
+
+    // ---- Safari ignores user-scalable=no, so pinches, double taps and drags are stopped here as well.
+    const typing = e => e.target instanceof Element && e.target.closest("input, textarea");
+    for (const type of ["gesturestart", "gesturechange", "dblclick", "contextmenu", "touchmove"])
+      document.addEventListener(type, e => { if (!typing(e)) e.preventDefault(); }, { passive: false });
+    // The on-screen keyboard pushes the page up; put it back afterwards.
+    document.addEventListener("focusout", () => setTimeout(() => window.scrollTo(0, 0), 100));
+  </script>
+  <script src="Build/WebGL.loader.js"></script>
   <script>
     const canvas = document.getElementById("game");
     const note = document.getElementById("note");
     createUnityInstance(canvas, {
-      dataUrl: "Build/Web.data.unityweb",
-      frameworkUrl: "Build/Web.framework.js.unityweb",
-      codeUrl: "Build/Web.wasm.unityweb",
+      dataUrl: "Build/WebGL.data.unityweb",
+      frameworkUrl: "Build/WebGL.framework.js.unityweb",
+      codeUrl: "Build/WebGL.wasm.unityweb",
       streamingAssetsUrl: "StreamingAssets",
       companyName: "DefaultCompany",
       productName: "Floorboard Rally",
       productVersion: "0.1.0",
-      matchWebGLToCanvasSize: true,
-      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), // sharp enough without slowing weaker laptops
+      matchWebGLToCanvasSize: true, // the canvas follows the window, also when the phone is turned
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, isTouch ? 2 : 1.5), // sharp enough without slowing weaker devices
       showBanner: (msg, type) => { if (type === "error") { note.textContent = msg; console.error(msg); } else console.warn(msg); },
     }, p => {
       document.getElementById("fill").style.width = Math.round(p * 100) + "%";

@@ -4,10 +4,11 @@ An arcade RC car racing game that runs in the browser, solo or online with frien
 
 **Play: https://shaunakarora.github.io/floorboard-rally/**
 
-- Drive: W A S D or arrow keys. Handbrake: Space. Use weapon: E. Back to the track: R.
+- Computer: drive with W A S D or arrow keys. Handbrake: Space. Use weapon: E. Back to the track: R.
+- Phone or tablet: turn it sideways and use the on-screen buttons. On an iPhone, Share > Add to Home Screen hides the browser bars.
 - Multiplayer: create a room, share the 5-character code, and up to 8 players can join.
 
-Needs a computer with a keyboard or gamepad. This repository holds the built game, not the Unity project.
+Runs in current browsers on computers, iPhones, iPads and Android. This repository holds the built game, not the Unity project.
 
 ## Credits
 

@@ -6,7 +6,8 @@ An arcade RC car racing game that runs in the browser, solo or online with frien
 
 - Computer: drive with W A S D or arrow keys. Handbrake: Space. Use weapon: E. Back to the track: R.
 - Phone or tablet: turn it sideways and use the on-screen buttons. On an iPhone, Share > Add to Home Screen hides the browser bars.
-- Multiplayer: create a room, share the 5-character code, and up to 8 players can join.
+- Multiplayer: create a room, share the 5-character code, and up to 8 players can join. The host picks how many AI cars race too.
+- Leaderboard: your best race and lap times, saved on your device along with those of players you race online.
 
 Runs in current browsers on computers, iPhones, iPads and Android. This repository holds the built game, not the Unity project.
 

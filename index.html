@@ -75,14 +75,14 @@
     // The on-screen keyboard pushes the page up; put it back afterwards.
     document.addEventListener("focusout", () => setTimeout(() => window.scrollTo(0, 0), 100));
   </script>
-  <script src="Build/07f80715b1c021c4980673ce5621a41e.loader.js"></script>
+  <script src="Build/cd6e9590fbfa72a2644cafedad0aaec6.loader.js"></script>
   <script>
     const canvas = document.getElementById("game");
     const note = document.getElementById("note");
     createUnityInstance(canvas, {
-      dataUrl: "Build/35c8db1558a4e1875e2b365af0179651.data.unityweb",
+      dataUrl: "Build/20df63c7422a4eebe636ede995786c52.data.unityweb",
       frameworkUrl: "Build/c83894535acba5399862bd55a99b5480.framework.js.unityweb",
-      codeUrl: "Build/4a89dce42cd20288fb89c34679f703e5.wasm.unityweb",
+      codeUrl: "Build/7a25a18d018bc6ea415030a60cb47fcd.wasm.unityweb",
       streamingAssetsUrl: "StreamingAssets",
       companyName: "DefaultCompany",
       productName: "Floorboard Rally",
@@ -97,7 +97,7 @@
       window.unityInstance = unity;
       document.getElementById("loading").remove();
       canvas.focus();
-    }).catch(e => { note.textContent = "The game could not start: " + e; });
+    }).catch(e => { note.textContent = /WebGL/.test(e) ? "Your browser has switched 3D graphics off. Close all of its windows, open it again and come back here." : "The game could not start: " + e; });
   </script>
 </body>
 </html>

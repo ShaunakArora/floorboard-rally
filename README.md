@@ -7,7 +7,7 @@ An arcade RC car racing game that runs in the browser, solo or online with frien
 - Computer: drive with W A S D or arrow keys. Handbrake: Space. Use weapon: E. Back to the track: R.
 - Phone or tablet: turn it sideways and use the on-screen buttons. On an iPhone, Share > Add to Home Screen hides the browser bars.
 - Multiplayer: create a room, share the 5-character code, and up to 8 players can join. The host picks the track and the number of AI cars and laps.
-- Three tracks: a street circuit, Monza under moving volumetric clouds with baked sunlight, and Night City, a long rain-soaked neon road without weapons. Races have 1 to 10 laps. Choose both on the car screen, or in the room when you host.
+- Three tracks: a street circuit, Monza under moving volumetric clouds with baked sunlight, and Night City, a long rain-soaked neon road without weapons, where the police chase the racers: over 10 laps through traffic, the first three to finish escape and everyone else is captured. Races on the other tracks have 1 to 10 laps. Choose both on the car screen, or in the room when you host.
 - Leaderboard: your best laps on each track and your best race for each number of laps, saved on your device along with those of players you race online.
 
 Runs in current browsers on computers, iPhones, iPads and Android. This repository holds the built game, not the Unity project.
